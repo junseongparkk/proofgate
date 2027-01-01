@@ -4,7 +4,7 @@
 
 **Status:** built 2027-01-01 for the *Gemini API: New Year Virtual Hackathon*. Runtime stack: Python standard library plus one self-contained browser verifier (Pillow is used only by the developer script `tools/make_receipt_images.py` to regenerate the synthetic receipt PNGs). No paid API call and no real data are included: every case is a synthetic fixture. Live mode calls `gemini-decision-2` through the Decisions API with a server-side `GEMINI_API_KEY`; the bundled demo receipts and the local test harness are labelled `mock-local-test`. Without a key the hosted desk still loads, `POST /api/evaluate` answers 503 `api_key_not_configured`, and the offline verifier at `/verifier` works fully.
 
-**Live demo:** hosted desk URL to be added here once the Render deployment is live (the offline verifier at `/verifier` and the local run steps in section 4 work without it).
+**Live demo:** https://proofgate-836a.onrender.com (hosted desk at `/`, offline verifier at `/verifier`, health check at `/healthz`). The free instance sleeps after 15 idle minutes and wakes in about one minute.
 
 ---
 
