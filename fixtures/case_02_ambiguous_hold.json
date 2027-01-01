@@ -1,0 +1,50 @@
+{
+  "_fixture": {
+    "synthetic": true,
+    "scenario": "ambiguous_hold",
+    "title": "Ambiguous refund request - no receipt attached, no purchase or delivery date in the record export",
+    "expected_outcome": "HOLD",
+    "note": "100% synthetic. Names, emails (*@example.test), order IDs, amounts and dates were invented for the ProofGate local MVP. No real customer, order, or payment data. The merchant 'Porcelain Supply Co.' is fictional."
+  },
+  "bundle_id": "case_02_ambiguous_hold",
+  "request": {
+    "action": "issue_refund",
+    "order_id": "PG-1057",
+    "amount": "56.50",
+    "currency": "USD",
+    "reason_code": "not_as_described",
+    "requested_on": "2026-12-30",
+    "requested_by": "support-triage-agent (simulated)"
+  },
+  "records": {
+    "order_id": "PG-1057",
+    "customer_name": "Jordan Ellis",
+    "customer_email": "jordan.ellis@example.test",
+    "item": "Speckled Mug Set (set of 4)",
+    "category": "standard",
+    "sale_type": "standard",
+    "placed_on": null,
+    "delivered_on": null,
+    "total_paid": null,
+    "currency": null,
+    "payment_receipt_id": null,
+    "record_note": "Partial export: purchase date, delivery date, payment amount and receipt reference are missing from this record."
+  },
+  "documents": [
+    {
+      "id": "doc-01",
+      "kind": "customer_message",
+      "source": "support_inbox",
+      "date": "2026-12-30",
+      "author": "Jordan Ellis <jordan.ellis@example.test>",
+      "text": "Hi, I'd like a refund for order PG-1057, the Speckled Mug Set. The glaze looks brown, not the speckled off-white shown on the product page. I lost the paper receipt when I moved and I can't remember the exact delivery date - I think it arrived in mid-December? I paid $56.50. I don't have photos to hand right now."
+    },
+    {
+      "id": "doc-02",
+      "kind": "order_record",
+      "source": "merchant_order_system",
+      "date": "2026-12-30",
+      "text": "ORDER PG-1057 (partial export) | Customer: Jordan Ellis | Item: Speckled Mug Set (set of 4) | Category: standard | Sale type: standard | Placed: [not in this export] | Delivered on: [not in this export] | Total paid: [not in this export] | Receipt: [none on file]."
+    }
+  ]
+}

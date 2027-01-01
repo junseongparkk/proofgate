@@ -1,0 +1,152 @@
+{
+  "url": "file://<repo>/demo_ui/index.html",
+  "total": 28,
+  "passed": 28,
+  "failed": 0,
+  "results": [
+    {
+      "check": "index.html loads from file:// and shows VERIFIED",
+      "ok": true,
+      "detail": "VERIFIED"
+    },
+    {
+      "check": "browser report: VALID with 6 records, 0 issues, head == Python head",
+      "ok": true,
+      "detail": "3404933ebfb678bbb751fe4dece83836c7cd3ee47ea652541e72febe90b3ac0b"
+    },
+    {
+      "check": "JS sha256('abc') equals Python hashlib",
+      "ok": true,
+      "detail": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "check": "JS canonical JSON equals engine.canonical_json",
+      "ok": true,
+      "detail": "{\"a\":{\"y\":0.976,\"z\":[3,1.5]},\"b\":1}"
+    },
+    {
+      "check": "JS recomputes all 6 record hashes identically to Python",
+      "ok": true,
+      "detail": "[True, True, True, True, True, True]"
+    },
+    {
+      "check": "replay diff panel visible",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "replay diff: ALLOW -> ALLOW unchanged, no material drift",
+      "ok": true,
+      "detail": "Replay diff · record #6 vs #1 | Same evidence bundle run through the gate again (fresh model call, recorded as record #6). Drift threshold ±0.05. | ALLOW → ALLOW (u"
+    },
+    {
+      "check": "screenshot 01_verifier_valid.png saved",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "tamper amount: badge turns TAMPERED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "tamper amount: issues card visible with HASH_MISMATCH",
+      "ok": true,
+      "detail": "seq 1 | HASH_MISMATCH | seq 1: stored hash 909ef85d00fc08f9... != recomputed eb5d32b519bae716... | seq 1 | LOGIC_FACTS_MISMATCH | seq 1: hard_rules.facts.amount_requested \"84.00\" d"
+    },
+    {
+      "check": "tamper amount: record #1 flagged TAMPERED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "tamper support: HASH_MISMATCH + LOGIC_SUPPORT_MISMATCH",
+      "ok": true,
+      "detail": "seq 1 | HASH_MISMATCH | seq 1: stored hash 909ef85d00fc08f9... != recomputed f5747efbeb231c01... | seq 1 | LOGIC_SUPPORT_MISMATCH | seq 1: question order_identified: recorded suppo"
+    },
+    {
+      "check": "tamper delete: CHAIN_BROKEN + SEQ_MISMATCH",
+      "ok": true,
+      "detail": "seq 4 | SEQ_MISMATCH | seq 4: expected seq 3, found 4 | seq 4 | CHAIN_BROKEN | seq 4: prev_hash does not equal the previous record's hash | seq 5 | SEQ_MISMATCH | seq 5: expected s"
+    },
+    {
+      "check": "tamper swap: TAMPERED with SEQ_MISMATCH",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "tamper forge + rehash: TAMPERED by logic audit (no HASH_MISMATCH)",
+      "ok": true,
+      "detail": "seq 4 | LOGIC_OUTCOME_MISMATCH | seq 4: recorded outcome ALLOW but the recorded scores give DENY | seq 4 | LOGIC_DENY_REASONS_MISSING | seq 4: a DENY must carry deny_reasons"
+    },
+    {
+      "check": "tamper param (allow bar 0.90 -> 0.50 + rehash): TAMPERED only by POLICY_PARAM_MISMATCH",
+      "ok": true,
+      "detail": "seq 6 | POLICY_PARAM_MISMATCH | seq 6: decision.allow_threshold 0.5 != bundled policy allow_threshold 0.9"
+    },
+    {
+      "check": "reset restores VERIFIED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "opening receipts/tampered_examples/01_amount_digit_flip.jsonl shows TAMPERED",
+      "ok": true,
+      "detail": "source: file: 01_amount_digit_flip.jsonl"
+    },
+    {
+      "check": "opening the pristine receipts/receipt.jsonl shows VERIFIED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "record #4 detail shows DENY checks, hard rules and blocking reasons",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "record #4 detail shows the synthetic receipt PNG attachment digest",
+      "ok": true,
+      "detail": "#4 | DENY | case_03_policy_violation_deny | weighted 0.7196 · 2027-01-01T05:20:00Z | 8fc3dafff7c2... | DENY - 4 blocking reason(s): hard rule RETURN_WINDOW_EXCEEDED; hard rule EXCLUDED_SALE_TYPE; check within_r"
+    },
+    {
+      "check": "dark theme toggle switches data-theme",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "embedded policy digest/version/params match policy_pack.json",
+      "ok": true,
+      "detail": "1.1.0 37166afb913f"
+    },
+    {
+      "check": "forged allow bar + rehash: Python and browser both flag POLICY_PARAM_MISMATCH",
+      "ok": true,
+      "detail": "py=['POLICY_PARAM_MISMATCH'] js=['POLICY_PARAM_MISMATCH']"
+    },
+    {
+      "check": "forged next-evidence + rehash: Python and browser flag LOGIC_NEXT_EVIDENCE_MISMATCH",
+      "ok": true,
+      "detail": "py=['LOGIC_NEXT_EVIDENCE_MISMATCH', 'POLICY_PARAM_MISMATCH'] js=['LOGIC_NEXT_EVIDENCE_MISMATCH', 'POLICY_PARAM_MISMATCH']"
+    },
+    {
+      "check": "no JS console errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "no uncaught page errors",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "zero network requests (file:// only)",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "python_cross_check": {
+    "python_verify_receipt_verdict": "VALID",
+    "python_head": "3404933ebfb678bbb751fe4dece83836c7cd3ee47ea652541e72febe90b3ac0b"
+  }
+}

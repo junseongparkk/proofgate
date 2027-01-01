@@ -1,0 +1,33 @@
+{
+  "_fixture": {
+    "synthetic": true,
+    "local_test_double": true,
+    "for_bundle": "case_03_policy_violation_deny",
+    "note": "LOCAL TEST DOUBLE ONLY. Hand-authored mock Decisions API response used by engine.py --mock for offline unit tests. NOT live model output. Live mode sends the same questions to POST https://generativelanguage.googleapis.com/v1beta/decisions with model gemini-decision-2."
+  },
+  "usage": {
+    "total_input_tokens": null,
+    "total_output_tokens": null,
+    "total_tokens": null
+  },
+  "answers": {
+    "order_identified": {"type": "noul", "noul": 0.99, "confidence": 0.99},
+    "proof_of_purchase": {"type": "noul", "noul": 0.98, "confidence": 0.98},
+    "delivered_and_dated": {"type": "noul", "noul": 0.99, "confidence": 0.99},
+    "within_return_window": {"type": "noul", "noul": 0.02, "confidence": 0.98},
+    "eligible_category": {
+      "type": "choice",
+      "choice": "final_sale_excluded",
+      "probabilities": {"digital_or_license": 0.01, "final_sale_excluded": 0.96, "other_unknown": 0.01, "standard_returnable": 0.02},
+      "confidence": 0.96
+    },
+    "amount_matches_record": {"type": "noul", "noul": 0.99, "confidence": 0.99},
+    "evidence_integrity": {"type": "noul", "noul": 0.98, "confidence": 0.98},
+    "reason_supported": {
+      "type": "score",
+      "score": 2.22,
+      "probabilities": {"0": 0.04, "1": 0.10, "2": 0.46, "3": 0.40},
+      "confidence": 0.74
+    }
+  }
+}

@@ -1,0 +1,18 @@
+# Render Blueprint for the ProofGate hosted desk (free plan, no credit card, Docker, stdlib only).
+# Dashboard -> New -> Blueprint -> pick this repo -> paste GEMINI_API_KEY when prompted -> Apply.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: proofgate
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PROOFGATE_HOSTED_RECEIPTS
+        value: /tmp/proofgate_hosted_receipts.jsonl

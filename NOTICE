@@ -1,0 +1,9 @@
+ProofGate NOTICE
+
+Synthetic data and synthetic test receipts
+
+Every name, email, order ID, amount and date is invented, and the merchant "Porcelain Supply Co." is fictional. The three receipt images are synthetic test receipts generated locally by a developer script (Pillow) from those invented values; each image is visibly marked "SYNTHETIC TEST RECEIPT · 100% fictional data · not a real receipt" and has no metadata chunks. No real customer, order, or payment data is used. The bundled demo receipts are labelled mode "mock-local-test"; the runtime Gemini call is the Decisions API (gemini-decision-2) via the live path in engine.py.
+
+Original work
+
+Written for this event (2027-01-01). No starter template, no pre-existing code, no dataset and no third-party runtime library are included; only conceptual background on receipt chaining informed the design. No code or data from other hackathon entries is used.

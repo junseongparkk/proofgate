@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProofGate - Live Decision Desk</title>
+<meta name="description" content="ProofGate live desk: Gemini Decision 2 scores the evidence, code decides, and a verifiable receipt proves why. Synthetic fixtures only.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fafafc;
+  --surface: #ffffff;
+  --ink: #1d1d1f;
+  --ink-soft: #424245;
+  --muted: #6e6e73;
+  --faint: #86868b;
+  --rule: rgba(0, 0, 0, 0.08);
+  --rule-strong: rgba(0, 0, 0, 0.15);
+  --accent: #0066cc;
+  --accent-soft: rgba(0, 102, 204, 0.07);
+  --accent-line: rgba(0, 102, 204, 0.18);
+  --ok: #147a4b;
+  --ok-soft: rgba(20, 122, 75, 0.08);
+  --ok-line: rgba(20, 122, 75, 0.22);
+  --warn: #b25000;
+  --warn-soft: rgba(255, 159, 10, 0.12);
+  --warn-line: rgba(178, 80, 0, 0.24);
+  --bad: #c7362b;
+  --bad-soft: rgba(199, 54, 43, 0.07);
+  --bad-line: rgba(199, 54, 43, 0.26);
+  --code-bg: rgba(244, 244, 249, 0.85);
+  --card-border: rgba(0, 0, 0, 0.06);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 1px 2px rgba(20, 20, 50, 0.04), 0 28px 56px -32px rgba(40, 40, 100, 0.24);
+  --header-bg: rgba(250, 250, 252, 0.72);
+  --radius: 28px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans", Arial, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Tight", "Inter", "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #050507;
+  --surface: #111114;
+  --ink: #f5f5f7;
+  --ink-soft: #d2d2d7;
+  --muted: #a1a1a6;
+  --faint: #6e6e76;
+  --rule: rgba(255, 255, 255, 0.09);
+  --rule-strong: rgba(255, 255, 255, 0.17);
+  --accent: #2997ff;
+  --accent-soft: rgba(100, 210, 255, 0.08);
+  --accent-line: rgba(100, 210, 255, 0.2);
+  --ok: #30d158;
+  --ok-soft: rgba(48, 209, 88, 0.1);
+  --ok-line: rgba(48, 209, 88, 0.26);
+  --warn: #ff9f0a;
+  --warn-soft: rgba(255, 159, 10, 0.12);
+  --warn-line: rgba(255, 159, 10, 0.28);
+  --bad: #ff6b5e;
+  --bad-soft: rgba(255, 107, 94, 0.1);
+  --bad-line: rgba(255, 107, 94, 0.3);
+  --code-bg: rgba(18, 18, 24, 0.62);
+  --card-border: rgba(255, 255, 255, 0.09);
+  --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 70px -36px rgba(0, 0, 0, 0.9);
+  --header-bg: rgba(8, 8, 11, 0.72);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font);
+  font-size: 16px; line-height: 1.62; letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility; overflow-x: clip;
+}
+.ambient {
+  position: fixed; inset: 0 0 auto 0; height: 520px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 380px at 10% -10%, rgba(0, 199, 190, 0.10), transparent 62%),
+    radial-gradient(820px 420px at 90% -14%, rgba(94, 92, 230, 0.13), transparent 64%),
+    radial-gradient(700px 320px at 52% 108%, rgba(255, 159, 10, 0.06), transparent 60%);
+}
+html[data-theme="dark"] .ambient { opacity: 0.55; }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 22px; }
+header.topbar {
+  position: sticky; top: 0; z-index: 20; background: var(--header-bg);
+  -webkit-backdrop-filter: saturate(1.8) blur(18px); backdrop-filter: saturate(1.8) blur(18px);
+  border-bottom: 1px solid var(--rule);
+}
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 60px; }
+.brand { display: flex; align-items: baseline; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 19px; letter-spacing: -0.03em; }
+.brand .mark { background: var(--accent); width: 10px; height: 10px; border-radius: 3px; display: inline-block; transform: translateY(-1px); box-shadow: 0 0 0 4px var(--accent-soft); }
+.brand .sub { font-weight: 500; font-size: 13px; color: var(--muted); letter-spacing: -0.01em; }
+.top-ops { display: flex; align-items: center; gap: 10px; }
+.pill { font-size: 12px; color: var(--muted); border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; white-space: nowrap; background: var(--surface); }
+.pill.live { color: var(--ok); border-color: var(--ok-line); background: var(--ok-soft); }
+.pill.wait { color: var(--warn); border-color: var(--warn-line); background: var(--warn-soft); }
+.ghost, a.ghost {
+  appearance: none; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 13px; font-weight: 550; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.ghost:hover { background: var(--accent-soft); border-color: var(--accent-line); }
+.ghost:active { transform: scale(0.98); }
+.ghost:focus-visible, .runbtn:focus-visible, summary:focus-visible, .casebtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main { padding: 34px 0 70px; display: flex; flex-direction: column; gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--card-border); border-radius: var(--radius); box-shadow: var(--card-shadow); padding: 26px 28px; }
+h1 { font-family: var(--display); font-size: clamp(28px, 4.2vw, 40px); letter-spacing: -0.035em; line-height: 1.12; margin: 0 0 10px; font-weight: 750; }
+h2 { font-family: var(--display); font-size: 21px; letter-spacing: -0.025em; margin: 0; font-weight: 700; }
+h3 { font-family: var(--display); font-size: 16px; letter-spacing: -0.02em; margin: 0; font-weight: 650; }
+.lead { color: var(--ink-soft); font-size: 16.5px; max-width: 720px; margin: 0; }
+.lead strong { font-weight: 650; color: var(--ink); }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 20px; }
+.step { border: 1px solid var(--rule); border-radius: 16px; padding: 12px 14px; background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0)); }
+html[data-theme="dark"] .step { background: rgba(255, 255, 255, 0.02); }
+.step .n { font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 650; }
+.step .t { font-weight: 650; margin-top: 1px; }
+.step .d { color: var(--muted); font-size: 13.5px; line-height: 1.45; margin-top: 2px; }
+.stat-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; }
+.stat { border: 1px solid var(--rule); border-radius: 16px; padding: 11px 14px 10px; background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0)); min-width: 0; }
+html[data-theme="dark"] .stat { background: rgba(255, 255, 255, 0.02); }
+.stat .k { font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.stat .v { font-family: var(--display); font-size: 18px; font-weight: 650; letter-spacing: -0.02em; margin-top: 2px; overflow-wrap: anywhere; }
+.stat .v.mono { font-family: var(--mono); font-size: 12.5px; font-weight: 500; padding-top: 5px; }
+.notice { margin-top: 16px; border: 1px solid var(--warn-line); background: var(--warn-soft); color: var(--warn); border-radius: 14px; padding: 10px 14px; font-size: 14px; }
+.notice a { color: inherit; font-weight: 650; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 4px 0; }
+.section-head .hint { color: var(--muted); font-size: 13px; }
+.case-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; }
+.case { border: 1px solid var(--rule); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.case .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.case .id { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.case .amt { font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: -0.02em; white-space: nowrap; }
+.case .title { font-size: 14px; color: var(--ink-soft); line-height: 1.45; flex: 1; }
+.case .meta { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.case .foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.case .thumb { width: 46px; height: 50px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--rule); background: var(--code-bg); }
+.runbtn {
+  appearance: none; border: 1px solid var(--ink); background: var(--ink); color: var(--surface);
+  font: inherit; font-size: 13px; font-weight: 650; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.runbtn:hover { opacity: 0.88; }
+.runbtn:active { transform: scale(0.98); }
+.runbtn[disabled] { opacity: 0.35; cursor: default; }
+.result-head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between; }
+.outcome-block { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.outcome-badge {
+  display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 750;
+  font-size: clamp(26px, 4.2vw, 38px); letter-spacing: -0.035em; line-height: 1; padding: 13px 20px 13px 16px;
+  border-radius: 18px; border: 1px solid transparent; color: var(--muted); background: var(--code-bg);
+}
+.outcome-badge .dot { width: 11px; height: 11px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 14%, transparent); }
+.outcome-badge.ALLOW { color: var(--ok); background: var(--ok-soft); border-color: var(--ok-line); }
+.outcome-badge.HOLD { color: var(--warn); background: var(--warn-soft); border-color: var(--warn-line); }
+.outcome-badge.DENY { color: var(--bad); background: var(--bad-soft); border-color: var(--bad-line); }
+.outcome-sub { color: var(--ink-soft); font-size: 14.5px; max-width: 520px; }
+.outcome-sub strong { color: var(--ink); font-weight: 650; }
+.meta-line { margin-top: 16px; font-family: var(--mono); font-size: 12px; color: var(--muted); word-break: break-all; line-height: 1.7; }
+.meta-line code { color: var(--ink); }
+.result-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-top: 18px; }
+@media (max-width: 820px) { .result-grid { grid-template-columns: 1fr; } }
+.panel { border: 1px solid var(--rule); border-radius: 18px; padding: 14px 16px; min-width: 0; }
+.panel h3 { margin-bottom: 8px; }
+.check { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.check:first-of-type { border-top: 0; padding-top: 2px; }
+.check .qid { font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+.check .num { font-family: var(--mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.check .bar { grid-column: 1 / -1; height: 6px; border-radius: 99px; background: var(--code-bg); position: relative; overflow: hidden; }
+.check .bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--accent); opacity: 0.75; }
+.check .bar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--ink); opacity: 0.55; }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; padding: 2px 9px; border-radius: 999px; border: 1px solid transparent; }
+.badge.PASS { color: var(--ok); background: var(--ok-soft); border-color: var(--ok-line); }
+.badge.FAIL { color: var(--bad); background: var(--bad-soft); border-color: var(--bad-line); }
+.badge.UNCERTAIN { color: var(--warn); background: var(--warn-soft); border-color: var(--warn-line); }
+.badge.VALID { color: var(--ok); background: var(--ok-soft); border-color: var(--ok-line); }
+.badge.TAMPERED { color: var(--bad); background: var(--bad-soft); border-color: var(--bad-line); }
+.badge.EMPTY { color: var(--muted); background: var(--code-bg); border-color: var(--rule); }
+.reason-list { margin: 6px 0 0; padding-left: 18px; color: var(--ink-soft); font-size: 14px; }
+.reason-list li { margin: 2px 0; }
+.reason-list code { font-family: var(--mono); font-size: 12.5px; }
+.kv { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--rule); font-size: 13.5px; }
+.kv:first-of-type { border-top: 0; }
+.kv .k { color: var(--muted); }
+.kv .v { font-family: var(--mono); font-size: 12.5px; text-align: right; overflow-wrap: anywhere; }
+.loading { display: flex; align-items: center; gap: 12px; color: var(--ink-soft); font-size: 15px; }
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--rule-strong); border-top-color: var(--accent); animation: spin 0.8s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+.errorbox { border: 1px solid var(--bad-line); background: var(--bad-soft); color: var(--bad); border-radius: 16px; padding: 12px 16px; font-size: 14.5px; }
+.errorbox a { color: inherit; font-weight: 650; }
+.verify-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+.chain-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13.5px; }
+.chain-table th { text-align: left; font-size: 10.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 650; padding: 6px 8px; border-bottom: 1px solid var(--rule); }
+.chain-table td { padding: 7px 8px; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 12px; }
+.chain-table td.wrap-any { overflow-wrap: anywhere; }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 550; }
+pre { background: var(--code-bg); border-radius: 12px; padding: 12px 14px; overflow: auto; font-family: var(--mono); font-size: 11.5px; line-height: 1.55; max-height: 320px; }
+footer { color: var(--faint); font-size: 12.5px; text-align: center; padding: 24px 0 0; }
+footer .dot-sep { padding: 0 6px; }
+a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"></span>ProofGate <span class="sub">Live Decision Desk</span></div>
+    <div class="top-ops">
+      <span class="pill" id="statusPill">connecting</span>
+      <a class="ghost" href="/verifier">Offline verifier</a>
+      <button type="button" class="ghost" id="themeToggle" aria-label="Toggle colour theme">Dark</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card hero">
+    <h1>Before an AI agent moves money, it has to show its work.</h1>
+    <p class="lead">A support agent proposes a refund. <strong>Gemini Decision 2</strong> scores eight policy questions from the text and the receipt image. <strong>A deterministic gate in plain Python decides</strong> ALLOW, HOLD, or DENY. Every decision lands in a <strong>hash-chained receipt</strong> anyone can re-verify offline.</p>
+    <div class="steps">
+      <div class="step"><div class="n">Step 1</div><div class="t">Gemini scores</div><div class="d">Typed questions, calibrated probabilities, zero output tokens. The model never approves money.</div></div>
+      <div class="step"><div class="n">Step 2</div><div class="t">Code decides</div><div class="d">Thresholds, weighted support against the 0.90 bar, and exact Decimal hard rules on the trusted order record.</div></div>
+      <div class="step"><div class="n">Step 3</div><div class="t">Receipt proves</div><div class="d">Canonical JSON, SHA-256, prev_hash chain. Re-verify in the CLI or the offline browser page.</div></div>
+    </div>
+    <div class="stat-grid" id="statGrid"></div>
+    <div id="liveNotice"></div>
+  </section>
+
+  <div class="section-head">
+    <h2>Pick a synthetic case and run it live</h2>
+    <span class="hint">each click = one real Decisions API call</span>
+  </div>
+  <section class="case-grid" id="caseGrid" aria-live="polite"></section>
+
+  <section class="card" id="resultCard" hidden aria-live="polite"></section>
+
+  <div class="section-head">
+    <h2>Hosted live receipt chain</h2>
+    <span class="hint">appended on this instance, verified by verify_receipt.py</span>
+  </div>
+  <section class="card" id="chainCard">
+    <div id="chainBody"></div>
+    <div class="verify-row">
+      <button type="button" class="ghost" id="verifyBtn">Verify chain now</button>
+      <a class="ghost" href="/api/receipts.jsonl" download>Download live receipts.jsonl</a>
+      <a class="ghost" href="/verifier">Open offline verifier</a>
+    </div>
+    <div id="verifyBody"></div>
+  </section>
+
+  <footer>
+    Synthetic fixtures and synthetic test receipts only <span class="dot-sep">&middot;</span> API key stays server-side
+    <span class="dot-sep">&middot;</span> No login, no paywall <span class="dot-sep">&middot;</span> ProofGate, built for the Gemini API New Year Virtual Hackathon
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var state = { info: null, busy: false, last: null, verify: null };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s === null || s === undefined ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function fmtNum(n, digits) {
+    if (n === null || n === undefined || isNaN(Number(n))) return "-";
+    return Number(n).toFixed(digits === undefined ? 3 : digits);
+  }
+  function shortHash(h) { return h ? String(h).slice(0, 16) + "..." : "-"; }
+
+  function themeInit() {
+    var saved = null;
+    try { saved = localStorage.getItem("proofgate-theme"); } catch (e) {}
+    var dark = saved ? saved === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    $("themeToggle").textContent = dark ? "Light" : "Dark";
+  }
+  $("themeToggle").addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    $("themeToggle").textContent = next === "dark" ? "Light" : "Dark";
+    try { localStorage.setItem("proofgate-theme", next); } catch (e) {}
+  });
+
+  function renderStats() {
+    var info = state.info;
+    if (!info) return;
+    var chain = info.chain || { records: 0, head: null };
+    var items = [
+      ["Model", info.model || "-", "mono"],
+      ["Policy", info.policy.id + " v" + info.policy.version, ""],
+      ["Allow bar", fmtNum(info.policy.allow_threshold, 2), ""],
+      ["Live receipts", String(chain.records), ""],
+      ["Chain head", chain.head ? shortHash(chain.head) : "(empty)", "mono"]
+    ];
+    $("statGrid").innerHTML = items.map(function (it) {
+      return '<div class="stat"><div class="k">' + esc(it[0]) + '</div><div class="v ' + it[2] + '">' + esc(it[1]) + "</div></div>";
+    }).join("");
+
+    var pill = $("statusPill");
+    if (info.mock) {
+      pill.textContent = "test harness (mock)";
+      pill.className = "pill wait";
+    } else if (info.live_ready) {
+      pill.textContent = "Live - " + info.model;
+      pill.className = "pill live";
+    } else {
+      pill.textContent = "Awaiting GEMINI_API_KEY";
+      pill.className = "pill wait";
+    }
+    $("liveNotice").innerHTML = (!info.live_ready && !info.mock)
+      ? '<div class="notice">Live evaluation is not switched on for this deployment yet (no server-side GEMINI_API_KEY). The offline verifier and the bundled demo receipts still work: <a href="/verifier">open the offline verifier</a>.</div>'
+      : "";
+  }
+
+  function renderCases() {
+    var info = state.info;
+    if (!info) return;
+    var html = info.fixtures.map(function (f) {
+      var thumb = f.receipt_image_url
+        ? '<img class="thumb" src="' + esc(f.receipt_image_url) + '" alt="Synthetic receipt image for ' + esc(f.id) + '">'
+        : "";
+      return '<article class="case">'
+        + '<div class="top"><span class="id">' + esc(f.id) + '</span><span class="amt">' + esc(f.amount) + " " + esc(f.currency) + "</span></div>"
+        + '<div class="title">' + esc(f.title) + "</div>"
+        + '<div class="meta">proposal: issue_refund order ' + esc(f.order_id) + " &middot; reason " + esc(f.reason_code) + " &middot; requested " + esc(f.requested_on) + "</div>"
+        + '<div class="foot">' + thumb
+        + '<button type="button" class="runbtn" data-fixture="' + esc(f.id) + '"' + (state.busy ? " disabled" : "") + ">Run live evaluation</button>"
+        + "</div></article>";
+    }).join("");
+    $("caseGrid").innerHTML = html;
+    Array.prototype.forEach.call(document.querySelectorAll(".runbtn"), function (btn) {
+      btn.addEventListener("click", function () { runCase(btn.getAttribute("data-fixture")); });
+    });
+  }
+
+  function setBusy(busy) {
+    state.busy = busy;
+    Array.prototype.forEach.call(document.querySelectorAll(".runbtn"), function (b) { b.disabled = busy; });
+  }
+
+  function errorMessage(status, data) {
+    var code = data && data.error;
+    if (code === "api_key_not_configured") {
+      return "Live evaluation is not configured on this deployment yet (no server-side GEMINI_API_KEY). In the meantime the offline verifier and the bundled demo receipts work.";
+    }
+    if (code === "rate_limited") {
+      return "This public demo caps live Gemini calls per visitor and per day, and the cap is reached for now. Try again a little later, or explore the offline verifier.";
+    }
+    if (code === "gemini_api_error") {
+      return "The Gemini Decisions API returned an error (upstream status " + esc(data.upstream_status) + (data.code ? ", " + esc(data.code) : "") + "). Please try again.";
+    }
+    if (code === "gemini_response_error") {
+      return "The Gemini Decisions API response did not match the documented schema. Nothing was written to the receipt chain.";
+    }
+    if (code === "unknown_fixture") {
+      return "Unknown fixture id. Only the bundled synthetic cases can be evaluated.";
+    }
+    return "Request failed (status " + esc(status) + (code ? ", " + esc(code) : "") + "). Please try again.";
+  }
+
+  function showError(status, data) {
+    setBusy(false);
+    var msg = esc(errorMessage(status, data));
+    $("resultCard").hidden = false;
+    $("resultCard").innerHTML = '<div class="errorbox">' + msg + ' <a href="/verifier">Open the offline verifier</a></div>';
+    renderCases();
+    $("resultCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function runCase(fixtureId) {
+    if (state.busy) return;
+    setBusy(true);
+    renderCases();
+    $("resultCard").hidden = false;
+    $("resultCard").innerHTML = '<div class="loading"><span class="spinner" aria-hidden="true"></span><span>Calling <strong>gemini-decision-2</strong> (Decisions API) on <code>' + esc(fixtureId) + "</code> ...</span></div>";
+    $("resultCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+    fetch("/api/evaluate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fixture: fixtureId })
+    }).then(function (resp) {
+      return resp.json().catch(function () { return {}; }).then(function (data) {
+        if (resp.ok) {
+          state.last = data.result;
+          if (state.info && data.chain) state.info.chain = data.chain;
+          renderResult(data.result);
+          renderStats();
+          renderChain();
+          refreshVerify();
+        } else {
+          showError(resp.status, data);
+        }
+      });
+    }).catch(function () {
+      showError(0, { error: "network_error" });
+    });
+  }
+
+  function verdictCounts(decision) {
+    var c = { PASS: 0, FAIL: 0, UNCERTAIN: 0 };
+    (decision.questions || []).forEach(function (q) { c[q.verdict] = (c[q.verdict] || 0) + 1; });
+    return c;
+  }
+
+  function renderResult(result) {
+    setBusy(false);
+    renderCases();
+    var d = result.decision;
+    var rec = result.record || {};
+    var usage = rec.model_usage || {};
+    var counts = verdictCounts(d);
+    var checks = (d.questions || []).map(function (q) {
+      var supportPct = Math.max(0, Math.min(100, Number(q.support) * 100));
+      var thrPct = Math.max(0, Math.min(100, Number(q.threshold) * 100));
+      return '<div class="check">'
+        + '<div class="qid">' + esc(q.id) + '</div>'
+        + '<div class="num"><span class="badge ' + esc(q.verdict) + '">' + esc(q.verdict) + "</span> &nbsp;" + fmtNum(q.support) + " / thr " + fmtNum(q.threshold, 2) + " &middot; conf " + fmtNum(q.confidence, 2) + "</div>"
+        + '<div class="bar" aria-hidden="true"><i style="width:' + supportPct.toFixed(1) + '%"></i><b style="left:' + thrPct.toFixed(1) + '%"></b></div>'
+        + "</div>";
+    }).join("");
+
+    var hard = d.hard_rules || {};
+    var hardHtml = hard.passed
+      ? '<div class="kv"><span class="k">Hard rules (Decimal, trusted record)</span><span class="v"><span class="badge PASS">PASS</span></span></div>'
+      : (hard.violations || []).map(function (v) {
+          return '<div class="kv"><span class="k"><code>' + esc(v.code) + '</code></span><span class="v">' + esc(v.detail) + "</span></div>";
+        }).join("");
+
+    var reasonsHtml = "";
+    if (d.outcome === "HOLD" && d.next_evidence) {
+      reasonsHtml += '<h3 style="margin-top:14px">Next evidence to ask for</h3><div class="kv"><span class="k"><code>' + esc(d.next_evidence.question_id) + "</code></span><span class=\"v\">priority " + esc(d.next_evidence.priority) + "</span></div>"
+        + '<div style="font-size:13.5px;color:var(--ink-soft);margin-top:4px">' + esc(d.next_evidence.hint) + "</div>";
+    }
+    if (d.deny_reasons && d.deny_reasons.length) {
+      reasonsHtml += '<h3 style="margin-top:14px">Blocking reasons</h3><ul class="reason-list">' + d.deny_reasons.map(function (r) {
+        if (typeof r === "string") return "<li>" + esc(r) + "</li>";
+        return "<li><code>" + esc(r.code || r.type || "reason") + "</code> " + esc(r.detail || r.message || "") + "</li>";
+      }).join("") + "</ul>";
+    }
+
+    var facts = hard.facts || {};
+    $("resultCard").innerHTML = ''
+      + '<div class="result-head">'
+      + '  <div class="outcome-block">'
+      + '    <span class="outcome-badge ' + esc(d.outcome) + '"><span class="dot" aria-hidden="true"></span>' + esc(d.outcome) + "</span>"
+      + '    <div class="outcome-sub"><strong>' + esc(result.bundle_id) + "</strong><br>" + esc(d.summary) + "</div>"
+      + "  </div>"
+      + '  <div style="text-align:right"><div class="k" style="font-size:10.5px;letter-spacing:0.09em;text-transform:uppercase;color:var(--muted);font-weight:600">weighted support</div><div style="font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:-0.03em">' + fmtNum(d.weighted_support, 4) + "</div></div>"
+      + "</div>"
+      + '<div class="meta-line">mode <code>' + esc(result.mode) + "</code> &middot; model <code>" + esc(result.model) + "</code> &middot; receipt seq <code>" + esc(rec.seq) + "</code> &middot; hash <code>" + esc(rec.hash || "-") + "</code><br>"
+      + "checks PASS " + counts.PASS + " &middot; FAIL " + counts.FAIL + " &middot; UNCERTAIN " + counts.UNCERTAIN
+      + " &middot; input tokens " + esc(usage.total_input_tokens === null || usage.total_input_tokens === undefined ? "-" : usage.total_input_tokens)
+      + " &middot; output tokens " + esc(usage.total_output_tokens === null || usage.total_output_tokens === undefined ? "-" : usage.total_output_tokens) + "</div>"
+      + '<div class="result-grid">'
+      + '  <div class="panel"><h3>Eight policy checks scored by Gemini</h3>' + checks + "</div>"
+      + '  <div><div class="panel"><h3>Deterministic gate</h3>'
+      + '    <div class="kv"><span class="k">Requested</span><span class="v">' + esc(facts.amount_requested || "-") + " " + esc(facts.currency_requested || "") + " vs paid " + esc(facts.amount_paid === null || facts.amount_paid === undefined ? "-" : facts.amount_paid) + "</span></div>"
+      + '    <div class="kv"><span class="k">Delivery to request</span><span class="v">' + esc(facts.days_since_delivery === null || facts.days_since_delivery === undefined ? "-" : facts.days_since_delivery + " days") + " vs window " + esc(facts.return_window_days === null || facts.return_window_days === undefined ? "-" : facts.return_window_days + " days") + "</span></div>"
+      + '    <div class="kv"><span class="k">Sale type</span><span class="v">' + esc(facts.sale_type || "-") + "</span></div>"
+      + hardHtml + reasonsHtml + "</div>"
+      + '  <details><summary>Receipt record JSON (seq ' + esc(rec.seq) + ")</summary><pre>" + esc(JSON.stringify(rec, null, 2)) + "</pre></details>"
+      + "  </div>"
+      + "</div>";
+  }
+
+  function renderChain() {
+    var info = state.info;
+    if (!info) return;
+    var chain = info.chain || { records: 0, head: null };
+    $("chainBody").innerHTML = '<div class="kv"><span class="k">Records on this instance</span><span class="v">' + esc(chain.records) + "</span></div>"
+      + '<div class="kv"><span class="k">Head hash</span><span class="v">' + esc(chain.head || "(no live receipt yet)") + "</span></div>";
+    $("verifyBody").innerHTML = "";
+  }
+
+  function renderVerify(report) {
+    state.verify = report;
+    var badgeCls = report.verdict || "EMPTY";
+    var label = report.verdict === "EMPTY" ? "NO LIVE RECEIPTS YET" : report.verdict;
+    var html = '<div class="verify-row"><span class="badge ' + esc(badgeCls) + '">' + esc(label) + "</span>"
+      + '<span style="color:var(--muted);font-size:13px">records ' + esc(report.records) + " &middot; head " + esc(shortHash(report.head)) + "</span></div>";
+    if (report.summaries && report.summaries.length) {
+      html += '<table class="chain-table"><thead><tr><th>seq</th><th>case</th><th>outcome</th><th>weighted</th><th>mode</th><th>hash</th></tr></thead><tbody>';
+      html += report.summaries.map(function (s) {
+        return "<tr><td>" + esc(s.seq) + "</td><td>" + esc(s.bundle_id) + "</td><td>" + esc(s.outcome) + "</td><td>" + fmtNum(s.weighted_support, 4) + "</td><td>" + esc(s.mode) + "</td><td class=\"wrap-any\">" + esc(s.hash_short) + "...</td></tr>";
+      }).join("");
+      html += "</tbody></table>";
+    }
+    if (report.issues && report.issues.length) {
+      html += '<ul class="reason-list">' + report.issues.map(function (i) {
+        return "<li><code>" + esc(i.code) + "</code> " + esc(i.detail) + "</li>";
+      }).join("") + "</ul>";
+    }
+    $("verifyBody").innerHTML = html;
+  }
+
+  function refreshVerify() {
+    return fetch("/api/verify").then(function (r) { return r.json(); }).then(function (data) {
+      renderVerify(data);
+    }).catch(function () {
+      $("verifyBody").innerHTML = '<div class="errorbox">Could not reach the verifier endpoint.</div>';
+    });
+  }
+
+  $("verifyBtn").addEventListener("click", refreshVerify);
+
+  function boot() {
+    themeInit();
+    fetch("/api/state").then(function (r) { return r.json(); }).then(function (data) {
+      state.info = data;
+      renderStats();
+      renderCases();
+      renderChain();
+      refreshVerify();
+    }).catch(function () {
+      $("statusPill").textContent = "offline";
+      $("statusPill").className = "pill wait";
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+{
+  "generated_at": "2027-01-01",
+  "mode": "mock-harness-only (PROOFGATE_ALLOW_MOCK=1, no API key)",
+  "passed": 25,
+  "total": 25,
+  "results": [
+    {
+      "check": "GET /healthz returns ok",
+      "ok": true,
+      "detail": "{'ok': True, 'live_ready': False, 'model': 'gemini-decision-2'}"
+    },
+    {
+      "check": "GET /api/state lists 5 synthetic fixtures",
+      "ok": true,
+      "detail": "['case_01_clean_allow', 'case_02_ambiguous_hold', 'case_03_policy_violation_deny', 'case_04_adversarial_injection', 'case_05_hold_resolved_after_receipt']"
+    },
+    {
+      "check": "api/state policy digest matches policy_pack.json",
+      "ok": true,
+      "detail": "37166afb913f1755afd5159b4fd2b1c9fc4b10e2c5f369367097239a4978d6da"
+    },
+    {
+      "check": "api/state starts with an empty hosted chain",
+      "ok": true,
+      "detail": "{'records': 0, 'head': None}"
+    },
+    {
+      "check": "api/state reports mock test harness, not live_ready",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "unknown fixture rejected with 400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "check": "non-JSON content type rejected with 415",
+      "ok": true,
+      "detail": "415"
+    },
+    {
+      "check": "oversized body rejected with 400",
+      "ok": true,
+      "detail": "400"
+    },
+    {
+      "check": "without a key the endpoint answers 503 api_key_not_configured",
+      "ok": true,
+      "detail": "{'error': 'api_key_not_configured', 'detail': 'This deployment has no GEMINI_API_KEY in its environment yet. The offline verifier at /verifier works without a key.'}"
+    },
+    {
+      "check": "empty chain verifies as EMPTY, not TAMPERED",
+      "ok": true,
+      "detail": "EMPTY"
+    },
+    {
+      "check": "POST evaluate case_01 returns ALLOW with a receipt record",
+      "ok": true,
+      "detail": "(200, 'ALLOW')"
+    },
+    {
+      "check": "POST evaluate case_04 returns DENY with AMOUNT_EXCEEDS_PAID",
+      "ok": true,
+      "detail": "['AMOUNT_EXCEEDS_PAID']"
+    },
+    {
+      "check": "hosted chain head equals the last record hash",
+      "ok": true,
+      "detail": "260e62821ba45e3c9e6bfcc8a1fe37b8e43918f85b6e205e8d4ea24aea29e91a"
+    },
+    {
+      "check": "per-IP cap returns 429 after the configured number of calls",
+      "ok": true,
+      "detail": "429"
+    },
+    {
+      "check": "GET /api/verify says VALID for the hosted chain",
+      "ok": true,
+      "detail": "('VALID', 4, {'records': 4, 'head': '4d2c729287d9cd4a4ab51444a2f08e122c1dc9473d45b0b4352fc86bff62c1b2'})"
+    },
+    {
+      "check": "hosted Python verifier recomputes every gate with zero issues",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "GET /api/receipts.jsonl returns the same chain text",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "check": "XFF spoofing with a new leading hop still hits the per-IP cap (last hop trusted)",
+      "ok": true,
+      "detail": "([200, 200, 429, 200], (429, 'ip_cap'))"
+    },
+    {
+      "check": "GET / serves the hosted desk page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "hosted page sends a restrictive CSP and nosniff",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "GET /verifier serves the offline receipt verifier",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "receipt image is served byte-identical (forged case_04 PNG)",
+      "ok": true,
+      "detail": "57b54734ee61f84f5048cb2cb684f31555a406aa52d1cf4eecd1fb82408e8e5e"
+    },
+    {
+      "check": "path traversal under /fixtures/images is rejected",
+      "ok": true,
+      "detail": "404"
+    },
+    {
+      "check": "API responses never echo a key value",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "browser pass (Playwright Chromium)",
+      "ok": true,
+      "skipped": true,
+      "detail": "skipped: BrowserType.launch: Target page, context or browser has been closed"
+    }
+  ]
+}

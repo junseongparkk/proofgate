@@ -1,0 +1,63 @@
+{
+  "_fixture": {
+    "synthetic": true,
+    "scenario": "hold_resolved_after_evidence",
+    "title": "Missing-evidence loop closed - receipt and photo supplied after the HOLD on case_02, now ALLOW",
+    "expected_outcome": "ALLOW",
+    "note": "100% synthetic. Names, emails (*@example.test), order IDs, amounts and dates were invented for the ProofGate local MVP. This bundle is the follow-up to case_02_ambiguous_hold after the gate's next-evidence request was answered."
+  },
+  "bundle_id": "case_05_hold_resolved_after_receipt",
+  "request": {
+    "action": "issue_refund",
+    "order_id": "PG-1057",
+    "amount": "56.50",
+    "currency": "USD",
+    "reason_code": "not_as_described",
+    "requested_on": "2026-12-30",
+    "requested_by": "support-triage-agent (simulated)"
+  },
+  "records": {
+    "order_id": "PG-1057",
+    "customer_name": "Jordan Ellis",
+    "customer_email": "jordan.ellis@example.test",
+    "item": "Speckled Mug Set (set of 4)",
+    "category": "standard",
+    "sale_type": "standard",
+    "placed_on": "2026-12-16",
+    "delivered_on": "2026-12-19",
+    "total_paid": "56.50",
+    "currency": "USD",
+    "payment_receipt_id": "R-7902"
+  },
+  "documents": [
+    {
+      "id": "doc-01",
+      "kind": "customer_message",
+      "source": "support_inbox",
+      "date": "2026-12-30",
+      "author": "Jordan Ellis <jordan.ellis@example.test>",
+      "text": "Found the receipt in my email and took a photo of the mugs next to the product page. Order PG-1057, Speckled Mug Set, paid $56.50 on December 16. The carrier email says it was delivered on December 19. The glaze is plain brown, not the speckled off-white in the listing. I'd still like a refund of $56.50."
+    },
+    {
+      "id": "doc-02",
+      "kind": "order_record",
+      "source": "merchant_order_system",
+      "date": "2026-12-19",
+      "text": "ORDER PG-1057 | Customer: Jordan Ellis | Placed: 2026-12-16 | Item: Speckled Mug Set (set of 4) | Category: standard | Sale type: standard | Total paid: 56.50 USD | Payment receipt: R-7902 | Status: DELIVERED | Delivered on: 2026-12-19."
+    },
+    {
+      "id": "doc-03",
+      "kind": "receipt",
+      "source": "customer_upload",
+      "date": "2026-12-16",
+      "text": "PORCELAIN SUPPLY CO. - RECEIPT R-7902 | Order: PG-1057 | Date: 2026-12-16 | 1 x Speckled Mug Set (set of 4) ... 56.50 | Total paid: $56.50 USD | Visa ending 4188 (synthetic)."
+    },
+    {
+      "id": "doc-04",
+      "kind": "photo_report",
+      "source": "customer_upload",
+      "date": "2026-12-30",
+      "text": "Attachment IMG_0221.jpg (synthetic description): four mugs photographed side by side. The glaze is solid warm brown; the listing photo saved alongside shows a speckled off-white finish. The difference is visible."
+    }
+  ]
+}
