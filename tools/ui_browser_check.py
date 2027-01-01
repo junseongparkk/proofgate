@@ -155,12 +155,26 @@ def main() -> int:
         page.wait_for_timeout(150)
         page.screenshot(path=str(OUT / "05_replay_diff.png"), full_page=False)
 
-        # ---- 12. dark theme ------------------------------------------------
+        # ---- 12. light only (no dark mode, no toggle) ----------------------
         page.evaluate("() => window.scrollTo(0, 0)")
-        page.click("#themeToggle")
-        check("dark theme toggle switches data-theme", page.get_attribute("html", "data-theme") == "dark")
-        page.screenshot(path=str(OUT / "06_verifier_valid_dark.png"), full_page=False)
-        page.click("#themeToggle")
+        page.emulate_media(color_scheme="dark")
+        page.wait_for_timeout(120)
+        light_only = page.evaluate("""() => ({
+            toggles: document.querySelectorAll('[data-theme-toggle], #themeToggle, .theme-toggle').length,
+            schemeAttr: document.documentElement.getAttribute('data-theme'),
+            bg: getComputedStyle(document.body).backgroundColor,
+            ink: getComputedStyle(document.body).color,
+            darkRules: Array.from(document.styleSheets).some(sh => {
+                try { return Array.from(sh.cssRules).some(r => (r.cssText || '').indexOf('data-theme="dark"') >= 0); }
+                catch (e) { return false; }
+            })
+        })""")
+        check("light only: no toggle, no dark rules, forced dark scheme stays light",
+              light_only["toggles"] == 0 and light_only["schemeAttr"] is None
+              and light_only["bg"] == "rgb(250, 250, 252)" and light_only["ink"] == "rgb(29, 29, 31)"
+              and not light_only["darkRules"], light_only)
+        page.screenshot(path=str(OUT / "06_verifier_valid_light_only.png"), full_page=False)
+        page.emulate_media(color_scheme="light")
 
         # ---- 12b. policy binding parity (Python vs browser) ----------------
         policy = engine.load_policy_pack(BASE / "policy_pack.json")

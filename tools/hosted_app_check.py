@@ -164,7 +164,7 @@ def main() -> int:
         st, hdrs, body = http_json(base + "/")
         html = body.decode("utf-8")
         check("GET / serves the hosted desk page",
-              st == 200 and "ProofGate - Live Decision Desk" in html and "Run live evaluation" in html)
+              st == 200 and "ProofGate - Live Decision Desk" in html and "Run evaluation" in html)
         check("hosted page sends a restrictive CSP and nosniff",
               "default-src 'none'" in hdrs.get("Content-Security-Policy", "")
               and hdrs.get("X-Content-Type-Options") == "nosniff" and hdrs.get("Cache-Control") == "no-store")
@@ -223,7 +223,7 @@ def main() -> int:
                     page.screenshot(path=str(OUT / "07_hosted_desk_allow.png"), full_page=True)
 
                     page.click('button[data-fixture="case_04_adversarial_injection"]')
-                    page.wait_for_function("document.querySelector('.outcome-badge') && document.querySelector('.outcome-badge').innerText.indexOf('DENY') >= 0", timeout=20000)
+                    page.wait_for_function("() => { const el = document.querySelector('.outcome-badge'); return !!el && el.innerText.indexOf('DENY') >= 0; }", timeout=20000)
                     outcome2 = page.inner_text(".outcome-badge").strip()
                     checks_text = page.inner_text("#resultCard")
                     check("browser: case_04 click renders DENY with the hard-rule line",
@@ -231,7 +231,7 @@ def main() -> int:
                     page.screenshot(path=str(OUT / "08_hosted_desk_deny.png"), full_page=True)
 
                     page.click("#verifyBtn")
-                    page.wait_for_function("document.querySelector('#verifyBody .badge') && document.querySelector('#verifyBody .badge').innerText.trim() === 'VALID'", timeout=10000)
+                    page.wait_for_function("() => { const el = document.querySelector('#verifyBody .badge'); return !!el && el.innerText.trim() === 'VALID'; }", timeout=10000)
                     check("browser: Verify chain now shows VALID", True)
 
                     ext = [u for u in requests if not u.startswith(base) and not u.startswith("data:")]

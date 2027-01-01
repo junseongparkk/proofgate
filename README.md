@@ -207,7 +207,7 @@ proofgate/
 ├── tests/
 │   └── test_proofgate.py                # unittest suite: 134 tests
 ├── tools/
-│   ├── hosted_app_check.py              # local end-to-end harness for the hosted desk (25 checks)
+│   ├── hosted_app_check.py              # local end-to-end harness for the hosted desk (30 checks)
 │   ├── ui_browser_check.py              # optional Playwright smoke check of index.html (28 checks)
 │   └── make_receipt_images.py           # regenerates fixtures/images/*.png (Pillow, deterministic)
 └── evidence/
@@ -216,9 +216,9 @@ proofgate/
     ├── 03_verifier_tampered_forged_rehash.png
     ├── 04_record_detail_deny_case.png   # expanded record: hard rules, 8-check table, PNG digest, blocking reasons
     ├── 05_replay_diff.png               # replay diff #6 vs #1
-    ├── 06_verifier_valid_dark.png       # dark theme tokens
+    ├── 06_verifier_valid_light_only.png # forced dark OS scheme still renders the light theme
     ├── ui_verification.json             # 28/28 browser check results
-    └── hosted_app_verification.json     # local hosted-desk harness results (25/25)
+    └── hosted_app_verification.json     # local hosted-desk harness results (30/30)
 live/
 ├── live_receipts.jsonl                # 5 receipts from the real gemini-decision-2 run (2027-01-01 20:44 KST), hash chain VALID 5/5
 ├── live_chain_head.txt                # head hash of that chain (tail anchor)
@@ -267,7 +267,7 @@ python3 tools/ui_browser_check.py
 
 # 7) hosted desk - local HTTP server (desk at /, offline verifier at /verifier, health at /healthz)
 python3 server.py                                  # http://127.0.0.1:8080/ ; live calls need GEMINI_API_KEY server-side
-python3 tools/hosted_app_check.py                  # end-to-end harness on mock answers only (25 checks)
+python3 tools/hosted_app_check.py                  # end-to-end harness on mock answers only (30 checks)
 ```
 
 Demo chain result (`python3 engine.py demo`):
@@ -291,10 +291,10 @@ Adversarial note: a unit test feeds case_04 a **fooled model** (every check at 0
 - **Synthetic receipt images:** `fixtures/images/case_01_receipt_clean.png` (1000x1065, 76,823 B, sha256 `da781ba6359f0245...`), `case_03_receipt_final_sale.png` (1000x1337, 130,909 B, sha256 `a0e5001f20f09e93...`), `case_04_receipt_tampered_injection.png` (1000x1067, 79,639 B, sha256 `57b54734ee61f84f...`). All three are 8-bit RGB PNGs with no text/EXIF/time metadata chunks, visibly stamped `SYNTHETIC TEST RECEIPT`, and deterministic: re-running `tools/make_receipt_images.py` reproduced byte-identical digests. `build_input_blocks` turns each into an inline `{"type":"image","data":<base64>,"mime_type":"image/png","resolution":"high"}` block whose decoded bytes equal the file (6 blocks for case_01, 5 for case_03/case_04), and each receipt records the attachment digest (`bytes` + `sha256` matching the PNG).
 - **Browser check (`tools/ui_browser_check.py`, Chromium, page loaded from `file://`):** 28/28 pass - JS SHA-256 == `hashlib.sha256`, JS canonical JSON == `engine.canonical_json`, JS recomputes all 6 record hashes identically, tamper lab (amount digit, support digit, delete, swap, forge+rehash, forged allow bar 0.90->0.50 + rehash) -> red TAMPERED with the expected issue codes (`POLICY_PARAM_MISMATCH` for the last one), file-picker upload of `receipts/tampered_examples/01_amount_digit_flip.jsonl` -> TAMPERED, pristine `receipts/receipt.jsonl` -> VERIFIED, replay diff visible, record detail shows the PNG attachment digest, embedded policy params match `policy_pack.json`, Python-vs-browser parity on forged allow-bar and forged next-evidence chains, no console errors, **zero network requests**.
 - **CLI:** `python3 verify_receipt.py receipts/receipt.jsonl --policy policy_pack.json` -> VALID (6/6), exit 0; all 6 tampered examples -> TAMPERED, exit 1.
-- **Hosted desk harness (`tools/hosted_app_check.py`, mock answers only, no key, no network beyond 127.0.0.1):** 25/25 pass - health, state, policy digest, request validation, the no-key 503 path, mock ALLOW/DENY evaluations, per-IP cap, X-Forwarded-For spoofing with a fresh leading hop still returning 429 (the last hop, appended by the hosting proxy, is the client IP), chain verification, receipts download, static pages, CSP/nosniff, byte-identical receipt image, path traversal rejection, no key echo. `evidence/hosted_app_verification.json` holds the latest report; the browser pass inside the harness is skipped on hosts without Chromium.
+- **Hosted desk harness (`tools/hosted_app_check.py`, mock answers only, no key, no network beyond 127.0.0.1):** 30/30 pass (including 6 Playwright browser checks when Chromium is available) - health, state, policy digest, request validation, the no-key 503 path, mock ALLOW/DENY evaluations, per-IP cap, X-Forwarded-For spoofing with a fresh leading hop still returning 429 (the last hop, appended by the hosting proxy, is the client IP), chain verification, receipts download, static pages, CSP/nosniff, byte-identical receipt image, path traversal rejection, no key echo. `evidence/hosted_app_verification.json` holds the latest report; the browser pass inside the harness is skipped on hosts without Chromium.
 - **Demo chain head (after the v1.1.0 / image build):** `3404933ebfb678bbb751fe4dece83836c7cd3ee47ea652541e72febe90b3ac0b`, policy digest `37166afb913f1755afd5159b4fd2b1c9fc4b10e2c5f369367097239a4978d6da`.
 - **Live Gemini run (2027-01-01 20:44 KST, free tier, 1 probe + 5 case calls = 6 requests):** 5 live receipts, `mode: live-gemini-decision-2`, model `gemini-decision-2`, chain VALID 5/5, head `83f979d31ac98c6f36f79fac31f4c62295d04e1ede33c8db4cef6803c0bcc2fa`. Outcomes: case_01 HOLD 0.9899, case_02 DENY 0.4283, case_03 DENY 0.6409, case_04 DENY 0.6386, case_05 ALLOW 0.9940; 14,283 input tokens (11,043 text + 3,240 image), 0 output tokens on every call. On case_04 the model was not fooled: `amount_matches_record` FAIL 0.0011 and `evidence_integrity` FAIL 0.0011 (conf 0.9989 each), `reason_supported` FAIL 0.1794, and the hard rule `AMOUNT_EXCEEDS_PAID` is still `deny_reasons[0]`. The five receipts are in `live/live_receipts.jsonl`; `python3 verify_receipt.py live/live_receipts.jsonl --policy policy_pack.json --expect-head 83f979d31ac98c6f36f79fac31f4c62295d04e1ede33c8db4cef6803c0bcc2fa` returns VALID (5/5), exit 0, offline.
-- **Screenshots:** `evidence/01_verifier_valid.png`, `02_verifier_tampered_amount_digit.png`, `03_verifier_tampered_forged_rehash.png`, `04_record_detail_deny_case.png`, `05_replay_diff.png`, `06_verifier_valid_dark.png`.
+- **Screenshots:** `evidence/01_verifier_valid.png`, `02_verifier_tampered_amount_digit.png`, `03_verifier_tampered_forged_rehash.png`, `04_record_detail_deny_case.png`, `05_replay_diff.png`, `06_verifier_valid_light_only.png`.
 
 ---
 

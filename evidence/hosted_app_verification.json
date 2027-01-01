@@ -1,8 +1,8 @@
 {
   "generated_at": "2027-01-01",
   "mode": "mock-harness-only (PROOFGATE_ALLOW_MOCK=1, no API key)",
-  "passed": 25,
-  "total": 25,
+  "passed": 30,
+  "total": 30,
   "results": [
     {
       "check": "GET /healthz returns ok",
@@ -67,7 +67,7 @@
     {
       "check": "hosted chain head equals the last record hash",
       "ok": true,
-      "detail": "260e62821ba45e3c9e6bfcc8a1fe37b8e43918f85b6e205e8d4ea24aea29e91a"
+      "detail": "fb57bc3dbe2781b49d2d31e175e33cca516d6bc8708845104451730678629d0c"
     },
     {
       "check": "per-IP cap returns 429 after the configured number of calls",
@@ -77,7 +77,7 @@
     {
       "check": "GET /api/verify says VALID for the hosted chain",
       "ok": true,
-      "detail": "('VALID', 4, {'records': 4, 'head': '4d2c729287d9cd4a4ab51444a2f08e122c1dc9473d45b0b4352fc86bff62c1b2'})"
+      "detail": "('VALID', 4, {'records': 4, 'head': 'cd53a28119bed9414e9807e0d4402b5293220898bd963e27861d5c971e47182e'})"
     },
     {
       "check": "hosted Python verifier recomputes every gate with zero issues",
@@ -125,10 +125,34 @@
       "detail": ""
     },
     {
-      "check": "browser pass (Playwright Chromium)",
+      "check": "browser: page boots and renders 5 case cards",
       "ok": true,
-      "skipped": true,
-      "detail": "skipped: BrowserType.launch: Target page, context or browser has been closed"
+      "detail": "5"
+    },
+    {
+      "check": "browser: case_01 click renders ALLOW",
+      "ok": true,
+      "detail": "ALLOW"
+    },
+    {
+      "check": "browser: case_04 click renders DENY with the hard-rule line",
+      "ok": true,
+      "detail": "DENY"
+    },
+    {
+      "check": "browser: Verify chain now shows VALID",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "check": "browser: zero external network requests",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "check": "browser: zero console or page errors",
+      "ok": true,
+      "detail": "[]"
     }
   ]
 }
